@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HONEYBEE - Ad-Free Movie Streaming</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFD700;
+            --primary-dark: #FFA000;
+            --primary-light: #FFE55C;
+            --dark: #121212;
+            --darker: #0A0A0A;
+            --light: #FFFFFF;
+            --gray: #1E1E1E;
+            --gray-light: #2D2D2D;
+            --card-bg: rgba(30, 30, 30, 0.8);
+            --overlay: rgba(0, 0, 0, 0.92);
+            --transition: all 0.3s ease;
+            --shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            --card-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, #1a1a1a 100%);
+            color: var(--light);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.05) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.95), transparent);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        header.scrolled {
+            background: rgba(18, 18, 18, 0.98);
+            box-shadow: var(--shadow);
+            padding: 0.8rem 5%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+            font-family: 'Montserrat', sans-serif;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .logo i {
+            color: var(--primary);
+            transform: rotate(-10deg);
+            animation: pulse 2s infinite;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+            font-size: 1.05rem;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--primary);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        nav a:hover::after, nav a.active::after {
+            width: 100%;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.12);
+            border-radius: 30px;
+            padding: 0.6rem 1.2rem;
+            width: 300px;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .search-container:focus-within {
+            border-color: var(--primary);
+            background: rgba(30,30,30,0.7);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .search-container input {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            width: 100%;
+            padding: 0.3rem;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .search-container input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .search-container button {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .search-container button:hover {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .user-actions i {
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-actions i:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .user-profile {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+            transition: var(--transition);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .user-profile:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .user-profile i {
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 85vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            display: flex;
+            align-items: center;
+            padding: 0 5%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.8) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            z-index: 2;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero h1 {
+            font-size: 3.8rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.15;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+            max-width: 600px;
+            background: rgba(0,0,0,0.5);
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        .btn {
+            padding: 0.9rem 2.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            z-index: -1;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: transparent;
+            color: var(--dark);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 168, 0, 0.4);
+        }
+
+        .btn-primary::before {
+            background: var(--primary);
+        }
+
+        .btn-primary:hover::before {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--light);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: translateY(-3px);
+        }
+
+        /* Content Sections */
+        .section {
+            padding: 5rem 5%;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            position: relative;
+            display: inline-block;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .view-all {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .view-all:hover {
+            gap: 10px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 2rem;
+        }
+
+        .movie-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            border-color: rgba(255,215,0,0.3);
+            z-index: 2;
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 340px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .movie-info {
+            padding: 1.3rem;
+        }
+
+        .movie-title {
+            font-size: 1.15rem;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: #aaa;
+        }
+
+        .rating {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .movie-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: var(--transition);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+        }
+
+        .play-btn {
+            width: 65px;
+            height: 65px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+
+        .overlay-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
+        }
+
+        .overlay-text {
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: #ccc;
+        }
+
+        .genre-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+        }
+
+        .genre-tag {
+            background: rgba(255,215,0,0.15);
+            color: var(--primary);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Categories Section */
+        .categories {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            margin-bottom: 2.5rem;
+            scrollbar-width: thin;
+        }
+
+        .categories::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .categories::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .category-btn {
+            background: var(--gray);
+            color: var(--light);
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            font-weight: 500;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .category-btn.active, .category-btn:hover {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        /* Features Section */
+        .features {
+            background: linear-gradient(135deg, var(--gray) 0%, #252525 100%);
+            border-radius: 20px;
+            padding: 4rem;
+            margin-top: 3rem;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            box-shadow: var(--card-shadow);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: var(--darker);
+            padding: 2.5rem;
+            border-radius: 15px;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255,215,0,0.3);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-desc {
+            color: #bbb;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--dark) 0%, #0f0f0f 100%);
+            padding: 5rem 5% 2rem;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-column h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1.8rem;
+            color: var(--primary);
+            position: relative;
+            padding-bottom: 0.8rem;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+            box-shadow: 0 0 5px var(--primary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 1rem;
+        }
+
+        .footer-links a {
+            color: #aaa;
+            text-decoration: none;
+            transition: var(--transition);
+            display: block;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            transform: translateX(5px);
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-icons a {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light);
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .social-icons a:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: translateY(-5px);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .newsletter {
+            margin-top: 1.5rem;
+        }
+
+        .newsletter p {
+            color: #aaa;
+            margin-bottom: 1rem;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border-radius: 30px;
+            border: none;
+            background: var(--gray-light);
+            color: var(--light);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .newsletter-form input:focus {
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .newsletter-form button {
+            background: var(--primary);
+            color: var(--dark);
+            border: none;
+            border-radius: 30px;
+            padding: 0 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .newsletter-form button:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 3rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #777;
+            font-size: 0.95rem;
+        }
+
+        /* Video Player Modal */
+        .player-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .player-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .player-container {
+            width: 90%;
+            max-width: 1000px;
+            background: var(--dark);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: scaleIn 0.4s ease;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .video-container {
+            position: relative;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+        }
+
+        .video-player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+
+        .player-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 1.2rem;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .video-container:hover .player-controls {
+            opacity: 1;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            font-size: 1.3rem;
+            margin: 0 0.6rem;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .control-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: var(--primary);
+        }
+
+        .progress-container {
+            flex-grow: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            margin: 0 1.2rem;
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            width: 30%;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: var(--light);
+            border-radius: 50%;
+        }
+
+        .time-display {
+            color: var(--light);
+            font-size: 0.95rem;
+            min-width: 110px;
+            font-family: monospace;
+        }
+
+        .subtitle-control {
+            position: relative;
+        }
+
+        .subtitle-menu {
+            position: absolute;
+            bottom: 50px;
+            left: 0;
+            background: var(--gray);
+            border-radius: 8px;
+            padding: 0.8rem;
+            min-width: 160px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .subtitle-menu.active {
+            display: block;
+        }
+
+        .subtitle-option {
+            padding: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .subtitle-option:hover {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .close-player {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            color: var(--light);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-player:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: rotate(90deg);
+        }
+
+        .player-title {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            max-width: 80%;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.6);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(255, 215, 0, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .hero h1 {
+                font-size: 3.2rem;
+            }
+            
+            .section {
+                padding: 4rem 5%;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            nav ul {
+                display: none;
+            }
+            
+            .search-container {
+                width: 240px;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                height: 75vh;
+            }
+            
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .section {
+                padding: 3rem 5%;
+            }
+            
+            .search-container {
+                display: none;
+            }
+
+            .section-title {
+                font-size: 1.7rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .movie-poster {
+                height: 280px;
+            }
+
+            .features {
+                padding: 3rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero {
+                height: 70vh;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 0.8rem 1.8rem;
+                font-size: 0.95rem;
+            }
+            
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            
+            .movie-poster {
+                height: 240px;
+            }
+
+            .features {
+                padding: 2rem;
+            }
+
+            .feature-card {
+                padding: 1.8rem;
+            }
+
+            .player-container {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="logo">
+            <i class="fas fa-film"></i>
+            <span>HONEYBEE</span>
+        </div>
+        
+        <nav>
+            <ul>
+                <li><a href="#" class="active">Home</a></li>
+                <li><a href="#">Movies</a></li>
+                <li><a href="#">TV Shows</a></li>
+                <li><a href="#">New & Popular</a></li>
+                <li><a href="#">My List</a></li>
+            </ul>
+        </nav>
+        
+        <div class="search-container">
+            <input type="text" placeholder="Search movies, shows..." id="searchInput">
+            <button id="searchBtn"><i class="fas fa-search"></i></button>
+        </div>
+        
+        <div class="user-actions">
+            <i class="fas fa-bell"></i>
+            <i class="fas fa-bookmark"></i>
+            <div class="user-profile">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+        
+        <button class="mobile-menu-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Ad-Free Movie Streaming <span>Just for You</span></h1>
+            <p>Enjoy uninterrupted movie nights with your loved ones - no ads, no broken sites, just pure cinematic experience.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary"><i class="fas fa-play"></i> Start Watching</button>
+                <button class="btn btn-secondary"><i class="fas fa-info-circle"></i> How It Works</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Movies Sections -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Romantic Movies</h2>
+            <a href="#" class="view-all">View All <i class="fas fa-chevron-right"></i></a>
+        </div>
+        
+        <div class="categories">
+            <button class="category-btn active">All</button>
+            <button class="category-btn">Romance</button>
+            <button class="category-btn">Comedy</button>
+            <button class="category-btn">Drama</button>
+            <button class="category-btn">Classics</button>
+        </div>
+        
+        <div class="movies-grid" id="romanticMovies">
+            <!-- Movie cards will be generated by JS -->
+            <div class="spinner"></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Popular Comedies</h2>
+            <a href="#" class="view-all">View All <i class="fas fa-chevron-right"></i></a>
+        </div>
+        
+        <div class="movies-grid" id="comedyMovies">
+            <div class="spinner"></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Recently Added</h2>
+            <a href="#" class="view-all">View All <i class="fas fa-chevron-right"></i></a>
+        </div>
+        
+        <div class="movies-grid" id="newMovies">
+            <div class="spinner"></div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Why HONEYBEE?</h2>
+        </div>
+        
+        <div class="features">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-ad"></i>
+                    </div>
+                    <h3 class="feature-title">Ad-Free Experience</h3>
+                    <p class="feature-desc">Enjoy movies without any interruptions. No ads, no pop-ups, just pure cinematic pleasure.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Safe & Reliable</h3>
+                    <p class="feature-desc">No more broken sites or risky redirects. Our platform is secure and always available.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="feature-title">Made for Couples</h3>
+                    <p class="feature-desc">Curated selection of movies perfect for date nights and cozy evenings together.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>HONEYBEE</h3>
+                <p>Your personal ad-free movie streaming service. Created for quality time with loved ones.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Romantic Movies</a></li>
+                    <li><a href="#">Comedies</a></li>
+                    <li><a href="#">New Releases</a></li>
+                    <li><a href="#">My Watchlist</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-column">
+                <h3>Support</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Troubleshooting</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-column">
+                <h3>Newsletter</h3>
+                <p>Get updates on new movies and features.</p>
+                <div class="newsletter">
+                    <div class="newsletter-form">
+                        <input type="email" placeholder="Your email address">
+                        <button><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            &copy; 2023 HONEYBEE Streaming Service. Made with <i class="fas fa-heart" style="color: #ff6b6b;"></i> for movie lovers.
+        </div>
+    </footer>
+
+    <!-- Video Player Modal -->
+    <div class="player-modal" id="playerModal">
+        <div class="player-container">
+            <button class="close-player" id="closePlayer">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="player-title" id="playerMovieTitle">The Notebook</div>
+            <div class="video-container">
+                <video class="video-player" id="videoPlayer" controls>
+                    <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                    <track label="English" kind="subtitles" srclang="en" src="https://gist.githubusercontent.com/samdutton/ca37f3adaf4e23679957b8083e061177/raw/e03ceb0d6b94f7e604f41a1e9c5d8dd2e4f7f4c3/sample.vtt" default>
+                </video>
+                <div class="player-controls">
+                    <button class="control-btn" id="playPauseBtn">
+                        <i class="fas fa-pause"></i>
+                    </button>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <div class="time-display">00:00 / 10:00</div>
+                    <button class="control-btn">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div class="subtitle-control">
+                        <button class="control-btn" id="subtitleBtn">
+                            <i class="fas fa-closed-captioning"></i>
+                        </button>
+                        <div class="subtitle-menu" id="subtitleMenu">
+                            <div class="subtitle-option" data-lang="en">English</div>
+                            <div class="subtitle-option" data-lang="es">Spanish</div>
+                            <div class="subtitle-option" data-lang="off">Subtitles Off</div>
+                        </div>
+                    </div>
+                    <button class="control-btn" id="fullscreenBtn">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Movie database for couples
+        const movies = {
+            romantic: [
+                {id: 1, title: "The Notebook", year: 2004, rating: 7.8, duration: "2h 4m", genres: ["Romance", "Drama"], poster: "https://images.unsplash.com/photo-1534008897995-27a23e859048?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 2, title: "La La Land", year: 2016, rating: 8.0, duration: "2h 8m", genres: ["Romance", "Musical"], poster: "https://images.unsplash.com/photo-1543536448-d209d2d13a1c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 3, title: "Pride & Prejudice", year: 2005, rating: 7.8, duration: "2h 9m", genres: ["Romance", "Drama"], poster: "https://images.unsplash.com/photo-1567532939604-b6b5b0e1607d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 4, title: "Before Sunrise", year: 1995, rating: 8.1, duration: "1h 41m", genres: ["Romance", "Drama"], poster: "https://images.unsplash.com/photo-1594908900066-3a8e8e4b8c1d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 5, title: "Eternal Sunshine", year: 2004, rating: 8.3, duration: "1h 48m", genres: ["Romance", "Sci-Fi"], poster: "https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"}
+            ],
+            comedy: [
+                {id: 6, title: "Crazy, Stupid, Love", year: 2011, rating: 7.4, duration: "1h 58m", genres: ["Comedy", "Romance"], poster: "https://images.unsplash.com/photo-1595769816263-9b910be24d5f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 7, title: "When Harry Met Sally", year: 1989, rating: 7.7, duration: "1h 36m", genres: ["Comedy", "Romance"], poster: "https://images.unsplash.com/photo-1585951237318-9ea5e175b891?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 8, title: "Silver Linings Playbook", year: 2012, rating: 7.7, duration: "2h 2m", genres: ["Comedy", "Drama"], poster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 9, title: "Amélie", year: 2001, rating: 8.3, duration: "2h 2m", genres: ["Comedy", "Romance"], poster: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 10, title: "The Princess Bride", year: 1987, rating: 8.0, duration: "1h 38m", genres: ["Comedy", "Adventure"], poster: "https://images.unsplash.com/photo-1590179068383-b9c69aacebd3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"}
+            ],
+            new: [
+                {id: 11, title: "Past Lives", year: 2023, rating: 8.1, duration: "1h 46m", genres: ["Romance", "Drama"], poster: "https://images.unsplash.com/photo-1531058020387-3be344556be6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 12, title: "Elemental", year: 2023, rating: 7.0, duration: "1h 42m", genres: ["Animation", "Romance"], poster: "https://images.unsplash.com/photo-1590179068383-b9c69aacebd3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 13, title: "Ticket to Paradise", year: 2022, rating: 6.1, duration: "1h 44m", genres: ["Romance", "Comedy"], poster: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 14, title: "The Lost City", year: 2022, rating: 6.5, duration: "1h 52m", genres: ["Action", "Comedy"], poster: "https://images.unsplash.com/photo-1598897516650-e4dc73f6a9f6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"},
+                {id: 15, title: "Marry Me", year: 2022, rating: 6.1, duration: "1h 52m", genres: ["Romance", "Comedy"], poster: "https://images.unsplash.com/photo-1605100804763-247f67b3556e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&h=900&q=80"}
+            ]
+        };
+
+        // DOM Elements
+        const romanticGrid = document.getElementById('romanticMovies');
+        const comedyGrid = document.getElementById('comedyMovies');
+        const newGrid = document.getElementById('newMovies');
+        const playerModal = document.getElementById('playerModal');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const closePlayer = document.getElementById('closePlayer');
+        const subtitleBtn = document.getElementById('subtitleBtn');
+        const subtitleMenu = document.getElementById('subtitleMenu');
+        const playerMovieTitle = document.getElementById('playerMovieTitle');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Generate movie cards
+            generateMovieCards();
+            
+            // Header scroll effect
+            window.addEventListener('scroll', () => {
+                const header = document.getElementById('header');
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+            
+            // Play button events
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.play-btn')) {
+                    const btn = e.target.closest('.play-btn');
+                    const movieCard = btn.closest('.movie-card');
+                    const movieTitle = movieCard.querySelector('.movie-title').textContent;
+                    
+                    playerMovieTitle.textContent = movieTitle;
+                    playerModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    
+                    videoPlayer.play();
+                }
+            });
+            
+            // Close player
+            closePlayer.addEventListener('click', () => {
+                playerModal.classList.remove('active');
+                videoPlayer.pause();
+                document.body.style.overflow = 'auto';
+            });
+            
+            // Play/Pause control
+            playPauseBtn.addEventListener('click', () => {
+                if (videoPlayer.paused) {
+                    videoPlayer.play();
+                    playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    videoPlayer.pause();
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+            
+            // Video play/pause events
+            videoPlayer.addEventListener('play', () => {
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            });
+            
+            videoPlayer.addEventListener('pause', () => {
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+            
+            // Subtitle controls
+            subtitleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                subtitleMenu.classList.toggle('active');
+            });
+            
+            document.querySelectorAll('.subtitle-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const lang = option.getAttribute('data-lang');
+                    const tracks = videoPlayer.textTracks;
+                    
+                    for (let i = 0; i < tracks.length; i++) {
+                        tracks[i].mode = 'hidden';
+                    }
+                    
+                    if (lang !== 'off') {
+                        const selectedTrack = [...tracks].find(track => track.language === lang);
+                        if (selectedTrack) {
+                            selectedTrack.mode = 'showing';
+                        }
+                    }
+                    
+                    subtitleMenu.classList.remove('active');
+                });
+            });
+            
+            // Close subtitle menu when clicking elsewhere
+            document.addEventListener('click', (e) => {
+                if (!subtitleBtn.contains(e.target) && !subtitleMenu.contains(e.target)) {
+                    subtitleMenu.classList.remove('active');
+                }
+            });
+            
+            // Close player when clicking outside
+            playerModal.addEventListener('click', (e) => {
+                if (e.target === playerModal) {
+                    closePlayer.click();
+                }
+            });
+            
+            // Update time display
+            setInterval(() => {
+                const currentTime = formatTime(videoPlayer.currentTime);
+                const duration = formatTime(videoPlayer.duration);
+                document.querySelector('.time-display').textContent = `${currentTime} / ${duration}`;
+                
+                const progressPercent = (videoPlayer.currentTime / videoPlayer.duration) * 100;
+                document.querySelector('.progress-bar').style.width = `${progressPercent}%`;
+            }, 500);
+            
+            // Progress bar click
+            document.querySelector('.progress-container').addEventListener('click', (e) => {
+                const pos = (e.pageX - e.target.getBoundingClientRect().left) / e.target.offsetWidth;
+                videoPlayer.currentTime = pos * videoPlayer.duration;
+            });
+            
+            // Category buttons
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+            
+            // Search functionality
+            searchBtn.addEventListener('click', searchMovies);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchMovies();
+                }
+            });
+            
+            // Fullscreen toggle
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+        });
+        
+        // Generate movie cards
+        function generateMovieCards() {
+            // Romantic movies
+            movies.romantic.forEach(movie => {
+                const card = createMovieCard(movie);
+                romanticGrid.appendChild(card);
+            });
+            
+            // Comedy movies
+            movies.comedy.forEach(movie => {
+                const card = createMovieCard(movie);
+                comedyGrid.appendChild(card);
+            });
+            
+            // New movies
+            movies.new.forEach(movie => {
+                const card = createMovieCard(movie);
+                newGrid.appendChild(card);
+            });
+        }
+
+        // Create movie card element
+        function createMovieCard(movie) {
+            const card = document.createElement('div');
+            card.className = 'movie-card';
+            card.innerHTML = `
+                <img src="${movie.poster}" alt="${movie.title}" class="movie-poster">
+                <div class="movie-info">
+                    <h3 class="movie-title">${movie.title}</h3>
+                    <div class="movie-meta">
+                        <span>${movie.year}</span>
+                        <span class="rating">${movie.rating}</span>
+                    </div>
+                </div>
+                <div class="movie-overlay">
+                    <div class="play-btn" data-id="${movie.id}">
+                        <i class="fas fa-play"></i>
+                    </div>
+                    <h3 class="overlay-title">${movie.title}</h3>
+                    <p class="overlay-text">A perfect movie for a cozy evening with your loved one.</p>
+                    <div class="movie-meta">
+                        <span>${movie.year}</span>
+                        <span class="rating">${movie.rating}</span>
+                        <span>${movie.duration}</span>
+                    </div>
+                    <div class="genre-tags">
+                        ${movie.genres.map(genre => `<span class="genre-tag">${genre}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+        
+        // Search movies
+        function searchMovies() {
+            const query = searchInput.value.trim().toLowerCase();
+            if (!query) return;
+            
+            // Clear all grids
+            romanticGrid.innerHTML = '';
+            comedyGrid.innerHTML = '';
+            newGrid.innerHTML = '';
+            
+            // Combine all movies
+            const allMovies = [...movies.romantic, ...movies.comedy, ...movies.new];
+            const results = allMovies.filter(movie => 
+                movie.title.toLowerCase().includes(query) ||
+                movie.genres.some(genre => genre.toLowerCase().includes(query))
+            );
+            
+            if (results.length > 0) {
+                document.querySelector('.section-title').textContent = `Search Results for "${query}"`;
+                results.forEach(movie => {
+                    const card = createMovieCard(movie);
+                    romanticGrid.appendChild(card);
+                });
+            } else {
+                romanticGrid.innerHTML = `<p class="error" style="text-align:center;grid-column:1/-1;padding:2rem;">No movies found for "${query}"</p>`;
+            }
+            
+            // Scroll to results
+            document.querySelector('.section').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Format time as MM:SS
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // Toggle fullscreen
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
